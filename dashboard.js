@@ -292,6 +292,7 @@
     (keadaan.autoHarian || []).forEach(function (r) {
       if (!r || !r.tanggal) return;
       var dasar = peta[r.tanggal] ? Object.assign({}, peta[r.tanggal]) : {};
+      dasar.tanggal = r.tanggal;
       ["pvYield", "consumptionKwh", "importKwh", "exportKwh"].forEach(function (k) {
         if (r[k] !== null && r[k] !== undefined) dasar[k] = r[k];
       });
@@ -348,16 +349,20 @@
       return;
     }
     var sel = $("dashEaBulan");
-    if (sel && !sel.options.length) {
+    if (sel) {
+      var jumlahLama = sel.options.length;
       sel.innerHTML = data.months.map(function (m) {
         return '<option value="' + m.key + '">' + labelBulan(m.key) + "</option>";
       }).join("");
-      keadaan.eaBulan = data.months[data.months.length - 1].key;
+      var sekarang = new Date();
+      var keySekarang = sekarang.getFullYear() + "-" + (sekarang.getMonth() + 1 < 10 ? "0" : "") + (sekarang.getMonth() + 1);
+      var adaBulanSekarang = data.months.some(function (m) { return m.key === keySekarang; });
+      // saat bulan baru pertama kali muncul (mis. Desember), otomatis pilih bulan berjalan
+      if (sel.options.length > jumlahLama && adaBulanSekarang) keadaan.eaBulan = keySekarang;
+      if (!keadaan.eaBulan || !data.months.some(function (m) { return m.key === keadaan.eaBulan; })) {
+        keadaan.eaBulan = adaBulanSekarang ? keySekarang : data.months[data.months.length - 1].key;
+      }
       sel.value = keadaan.eaBulan;
-    }
-    if (!keadaan.eaBulan || !data.months.some(function (m) { return m.key === keadaan.eaBulan; })) {
-      keadaan.eaBulan = data.months[data.months.length - 1].key;
-      if (sel) sel.value = keadaan.eaBulan;
     }
     if (sel) sel.classList.toggle("hidden", keadaan.eaMode !== "harian");
 
