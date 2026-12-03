@@ -33,6 +33,7 @@
  *   GET  /api/konfigurasi
  *   POST /api/konfigurasi   {folderBackup?, repoGithub?, cabang?}
  *   GET  /api/snapshots
+ *   POST /api/hapus-snapshot  {ids:[...], konfirmasi:true}
  *   GET  /api/github/log
  *   POST /api/backup        {sumber:"lokal"|"github"|"keduanya", project:boolean,
  *                            data:object|null, pesan?:string} -> {ok, jobId}
@@ -1455,7 +1456,50 @@ async function apiSnapshots() {
   }
 
   daftar.sort((a, b) => (a.id < b.id ? 1 : a.id > b.id ? -1 : 0));
-  return { ok: true, folderBackup: akar, snapshots: daftar.slice(0, 50), total: daftar.length };
+  return { ok: true, folderBackup: akar, snapshots: daftar.slice(0, 500), total: daftar.length };
+}
+
+async function postHapusSnapshot(req) {
+  if (jobAktif) {
+    throw new GalatHttp(409, `Masih ada proses yang berjalan (job ${jobAktif}). Tunggu sampai selesai.`);
+  }
+  const body = await bacaBody(req);
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new GalatHttp(400, "Body harus berupa objek JSON.");
+  }
+  if (body.konfirmasi !== true) {
+    throw new GalatHttp(400, "Penghapusan permanen harus dikonfirmasi.");
+  }
+  const ids = Array.isArray(body.ids) ? body.ids : [body.id];
+  const bersih = [];
+  for (const nilai of ids) {
+    const id = String(nilai || "").trim();
+    if (!ID_SNAPSHOT.test(id)) throw new GalatHttp(400, "ID snapshot tidak valid: " + id);
+    if (!bersih.includes(id)) bersih.push(id);
+  }
+  if (!bersih.length) throw new GalatHttp(400, "Tidak ada snapshot yang dipilih.");
+  if (bersih.length > 100) throw new GalatHttp(400, "Maksimal 100 snapshot sekali hapus.");
+
+  const konf = konfigurasi();
+  const akar = path.resolve(konf.folderBackup);
+  const dihapus = [];
+  const gagal = [];
+  for (const id of bersih) {
+    const folder = path.resolve(akar, id);
+    if (!ID_SNAPSHOT.test(id) || folder === akar || !diDalam(folder, akar)) {
+      gagal.push({ id, galat: "Path tidak aman." });
+      continue;
+    }
+    try {
+      if (!fs.existsSync(folder)) { gagal.push({ id, galat: "Tidak ditemukan." }); continue; }
+      if (!fs.statSync(folder).isDirectory()) { gagal.push({ id, galat: "Bukan folder snapshot." }); continue; }
+      fs.rmSync(folder, { recursive: true, force: false });
+      dihapus.push(id);
+    } catch (e) {
+      gagal.push({ id, galat: ringkas(e.message, 200) });
+    }
+  }
+  return { ok: true, folderBackup: akar, dihapus, gagal };
 }
 
 /* ========================================================================== *
@@ -2696,6 +2740,11 @@ async function tangani(req, res) {
 
     if (metode === "POST" && jalur === "/api/backup") {
       kirim(res, 200, await postBackup(req));
+      return;
+    }
+
+    if (metode === "POST" && jalur === "/api/hapus-snapshot") {
+      kirim(res, 200, await postHapusSnapshot(req));
       return;
     }
 

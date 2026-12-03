@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="dashboard.css">
 <link rel="stylesheet" href="energy-flow.css">
 <link rel="stylesheet" href="plts-glass.css">
-<link rel="stylesheet" href="app-glass.css">
+<link rel="stylesheet" href="app-glass.css?v=20261203">
 <link rel="stylesheet" href="blue-theme.css">
 </head>
 <body>
@@ -466,6 +466,28 @@
     </section>
 
     <section class="card">
+      <h2><span class="dot"></span>Hapus backup lama</h2>
+      <p class="hint">Pilih snapshot L:\ yang mau dihapus permanen. Snapshot yang dihapus tidak bisa dikembalikan. Commit GitHub tidak ikut dihapus.</p>
+      <div class="row-dua">
+        <div class="field">
+          <label for="bk-hapusBulan">Filter bulan</label>
+          <select id="bk-hapusBulan"><option value="">Semua bulan</option></select>
+        </div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <button type="button" class="ghost" id="bk-muatHapus">Muat daftar backup</button>
+        </div>
+      </div>
+      <div class="form-aksi bk-hapus-aksi">
+        <button type="button" class="ghost" id="bk-pilihSemua">Pilih semua</button>
+        <button type="button" class="ghost" id="bk-pilihLama">Pilih semua kecuali terbaru</button>
+        <button type="button" class="bahaya" id="bk-hapusTerpilih">Hapus permanen</button>
+      </div>
+      <div id="bk-hapusDaftar" class="bk-hapus-daftar"><p class="hint">Tekan Muat daftar backup.</p></div>
+      <div class="hint bahaya" id="bk-hapusInfo"></div>
+    </section>
+
+    <section class="card">
       <h2><span class="dot"></span>Proses &amp; log</h2>
       <div id="bk-proses" class="proses hidden">
         <div class="proses-kepala">
@@ -701,7 +723,7 @@
 <script src="data-kwh-token.js"></script>
 <script src="solax-harian-2026.js?v=20261203b"></script>
 <script src="app.js"></script>
-<script src="backup.js"></script>
+<script src="backup.js?v=20261203"></script>
 <script src="dashboard.js?v=20261203b"></script>
 <script src="plts.js"></script>
 </body>

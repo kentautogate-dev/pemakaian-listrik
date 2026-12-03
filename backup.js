@@ -39,7 +39,9 @@
     logTerakhir: 0,
     konteksJob: null,
     halamanBackup: false,
-    terakhirCek: 0
+    terakhirCek: 0,
+    hapusData: [],
+    hapusBulan: ""
   };
 
   /* ---------------- panggil API ---------------- */
@@ -119,6 +121,7 @@
         // baru saja tersambung (mis. helper baru dinyalakan) — isi form & daftar
         isiFormKonfigurasi();
         muatDaftar();
+        muatHapus();
       }
       if (jawab.jobAktif && !keadaaan.jobId) {
         // ada proses yang berjalan saat halaman dimuat/di-refresh
@@ -662,6 +665,92 @@
     });
   }
 
+  function labelBulanHapus(key) {
+    var nama = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+    var p = String(key || "").split("-");
+    var i = Number(p[1]) - 1;
+    return (nama[i] || key) + " " + (p[0] || "");
+  }
+
+  function muatHapus() {
+    var box = $("bk-hapusDaftar");
+    if (!box) return;
+    box.innerHTML = "<p class='hint'>Memuat daftar backup…</p>";
+    panggil("/api/snapshots", { batasDetik: 25 }).then(function (jawab) {
+      if (!jawab || !jawab.ok) {
+        box.innerHTML = "<p class='hint bahaya'>Gagal memuat: " + esc((jawab && jawab.galat) || "helper tidak aktif") + "</p>";
+        return;
+      }
+      keadaaan.hapusData = Array.isArray(jawab.snapshots) ? jawab.snapshots : [];
+      var sel = $("bk-hapusBulan");
+      var bulanLama = sel.value;
+      var bulan = {};
+      keadaaan.hapusData.forEach(function (s) { if (s && s.id) bulan[s.id.slice(0, 7)] = 1; });
+      var daftarBulan = Object.keys(bulan).sort().reverse();
+      sel.innerHTML = "<option value=''>Semua bulan</option>" + daftarBulan.map(function (b) {
+        return "<option value='" + esc(b) + "'>" + esc(labelBulanHapus(b)) + "</option>";
+      }).join("");
+      sel.value = daftarBulan.indexOf(bulanLama) >= 0 ? bulanLama : "";
+      renderHapus();
+    });
+  }
+
+  function renderHapus() {
+    var box = $("bk-hapusDaftar");
+    if (!box) return;
+    var bulan = $("bk-hapusBulan").value;
+    var data = (keadaaan.hapusData || []).filter(function (s) { return !bulan || s.id.slice(0, 7) === bulan; });
+    if (!data.length) {
+      box.innerHTML = "<p class='hint'>Tidak ada snapshot untuk filter ini.</p>";
+      $("bk-hapusInfo").textContent = "";
+      return;
+    }
+    box.innerHTML = data.map(function (s) {
+      var isi = [];
+      if (s.adaData) isi.push("data");
+      if (s.adaProject) isi.push("project");
+      return "<label class='bk-hapus-baris'><input type='checkbox' value='" + esc(s.id) + "'>" +
+        "<span class='bk-hapus-isi'><b>" + esc(s.id) + "</b><small>" +
+        (s.ukuranMB ? s.ukuranMB + " MB" : "?") + " • " + (isi.length ? isi.join("+") : "kosong") +
+        "</small></span></label>";
+    }).join("");
+    $("bk-hapusInfo").textContent = data.length + " snapshot ditampilkan • total " + (keadaaan.hapusData || []).length;
+  }
+
+  function pilihHapus(kecualiTerbaru) {
+    var kotak = Array.prototype.slice.call(document.querySelectorAll("#bk-hapusDaftar input[type=checkbox]"));
+    kotak.forEach(function (k, i) { k.checked = !(kecualiTerbaru && i === 0); });
+  }
+
+  function hapusTerpilih() {
+    var ids = Array.prototype.slice.call(document.querySelectorAll("#bk-hapusDaftar input[type=checkbox]:checked"))
+      .map(function (k) { return k.value; });
+    if (!ids.length) {
+      window.AplikasiListrik.toast("Centang snapshot yang mau dihapus dulu.", "info");
+      return;
+    }
+    var daftar = ids.slice(0, 12).join("\n") + (ids.length > 12 ? "\n… dan " + (ids.length - 12) + " lainnya" : "");
+    if (!window.confirm("Hapus PERMANEN " + ids.length + " snapshot dari L:\"?\n\n" + daftar + "\n\nData yang dihapus tidak bisa dikembalikan.")) return;
+    var tombol = $("bk-hapusTerpilih");
+    tombol.disabled = true;
+    $("bk-hapusInfo").textContent = "Menghapus " + ids.length + " snapshot…";
+    panggil("/api/hapus-snapshot", { metode: "POST", batasDetik: 60, body: { ids: ids, konfirmasi: true } }).then(function (jawab) {
+      tombol.disabled = false;
+      if (!jawab || !jawab.ok) {
+        $("bk-hapusInfo").textContent = (jawab && jawab.galat) || "Gagal menghapus snapshot.";
+        return;
+      }
+      var n = (jawab.dihapus || []).length;
+      var gagal = jawab.gagal || [];
+      $("bk-hapusInfo").textContent = n + " snapshot dihapus permanen." + (gagal.length ? " " + gagal.length + " gagal." : "");
+      if (window.AplikasiListrik) window.AplikasiListrik.toast(n + " snapshot dihapus permanen.", "sukses");
+      tambahLog(null, null, "Hapus permanen: " + n + " snapshot L:\\ dihapus" + (gagal.length ? ", " + gagal.length + " gagal" : "") + ".", gagal.length ? "galat" : null);
+      muatHapus();
+      muatDaftar();
+      muatStatus();
+    });
+  }
+
   function saatGantiSumberRestore() {
     var sumber = $("bk-restoreSumber").value;
     $("bk-snapshot").innerHTML = "<option value=''>— tekan Muat daftar —</option>";
@@ -687,6 +776,11 @@
     $("bk-mulaiBackup").addEventListener("click", mulaiBackup);
     $("bk-mulaiRestore").addEventListener("click", mulaiRestore);
     $("bk-muatDaftar").addEventListener("click", muatDaftar);
+    $("bk-muatHapus").addEventListener("click", muatHapus);
+    $("bk-hapusBulan").addEventListener("change", renderHapus);
+    $("bk-pilihSemua").addEventListener("click", function () { pilihHapus(false); });
+    $("bk-pilihLama").addEventListener("click", function () { pilihHapus(true); });
+    $("bk-hapusTerpilih").addEventListener("click", hapusTerpilih);
     $("bk-restoreSumber").addEventListener("change", saatGantiSumberRestore);
     $("bk-reload").addEventListener("click", function () { window.location.reload(); });
     $("bk-sumber").addEventListener("change", function () {
