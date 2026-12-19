@@ -571,7 +571,9 @@
       var k = Core.seninDari(r.tanggal);
       var pemakaian = r.pemakaian === null
         ? '<span class="muted">—</span>'
-        : fmtKwh(r.pemakaian);
+        : (Number(r.pemakaian) === 0
+          ? '<span class="pemakaian-nol">' + fmtKwh(r.pemakaian) + "</span>"
+          : fmtKwh(r.pemakaian));
       var biaya = r.biaya === null ? '<span class="muted">—</span>' : fmtRp(r.biaya);
       if (r.pemakaian !== null) { totalKwh += r.pemakaian; totalRp += r.biaya; }
       var tanda = "";
