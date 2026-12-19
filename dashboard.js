@@ -560,7 +560,7 @@
         var label = window.KwhCore ? window.KwhCore.labelTanggal(r.tanggal, false) : r.tanggal;
         return "<tr" + (idx === 0 ? ' class="dash-row-latest"' : "") + "><td class=\"tanggal\">" + esc(label) + "<small>" + esc(r.hari || "") + "</small></td>" +
           '<td class="num">' + (r.sisa == null ? "—" : angka(r.sisa, 0)) + "</td>" +
-          '<td class="num">' + (r.pemakaian == null ? "—" : angka(r.pemakaian, 1) + " kWh") + "</td>" +
+          '<td class="num">' + (r.pemakaian == null ? "\u2014" : (Number(r.pemakaian) === 0 ? '<span class="pemakaian-nol">' + angka(r.pemakaian, 1) + " kWh</span>" : angka(r.pemakaian, 1) + " kWh")) + "</td>" +
           '<td class="num">' + (r.biaya == null ? "—" : rp(r.biaya)) + "</td>" +
           "<td>" + (r.catatan ? '<span class="note">' + esc(r.catatan) + "</span>"
             : r.pltsOff ? '<span class="dash-badge off">PLTS off</span>' : '<span class="dash-badge">Normal</span>') + "</td></tr>";
