@@ -742,3 +742,9 @@
   color: var(--bahaya);
   font-variant-numeric: tabular-nums;
 }
+
+#halaman-dashboard .dash-table .catatan-nol {
+  font-size: 1.2em;
+  font-weight: 700;
+  color: var(--bahaya);
+}

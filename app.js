@@ -596,7 +596,7 @@
         '<td class="num">' + masukTeks + "</td>" +
         '<td class="num">' + pemakaian + " " + tanda + "</td>" +
         '<td class="num"><b>' + biaya + "</b></td>" +
-        '<td class="catatan">' + (r.pltsOff ? '<span class="badge bahaya">PLTS off</span> ' : "") + esc(r.catatan || "") + "</td>" +
+        '<td class="catatan">' + (r.pemakaian != null && Number(r.pemakaian) === 0 ? '<span class="catatan-nol">100%</span> ' : "") + (r.pltsOff ? '<span class="badge bahaya">PLTS off</span> ' : "") + esc(r.catatan || "") + "</td>" +
         '<td class="aksi">' +
           '<button class="ikon" data-ubah="' + esc(r.id) + '" title="Ubah catatan" aria-label="Ubah catatan">' + ikon("pensil") + "</button>" +
           '<button class="ikon" data-hapus="' + esc(r.id) + '" title="Hapus catatan" aria-label="Hapus catatan">' + ikon("hapus") + "</button>" +

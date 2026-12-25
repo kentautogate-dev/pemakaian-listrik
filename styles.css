@@ -1055,3 +1055,13 @@ code {
   color: var(--bahaya);
   font-variant-numeric: tabular-nums;
 }
+
+/* Catatan otomatis 100% saat pemakaian 0 kWh */
+.catatan-nol {
+  display: inline-block;
+  font-size: 1.2em;
+  font-weight: 700;
+  line-height: 1.1;
+  color: var(--bahaya);
+  font-variant-numeric: tabular-nums;
+}
