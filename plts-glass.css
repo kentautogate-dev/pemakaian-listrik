@@ -212,3 +212,7 @@
   #halaman-plts .plts-status-kepala b { font-size: .98rem; }
   #halaman-plts .plts-hasil-card b { font-size: 1.08rem; }
 }
+
+/* Gambar PLTS dengan tower di kiri: tukar posisi label atas */
+#halaman-plts .plts-status-eflow[data-arah="kiri"] .ef-solar { left: auto; right: 3%; }
+#halaman-plts .plts-status-eflow[data-arah="kiri"] .ef-grid { right: auto; left: 3%; }
