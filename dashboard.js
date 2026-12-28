@@ -279,8 +279,66 @@
       '<div class="dash-flow-foot"><span>Status <b>' + esc(live ? (live.inverterStatusTeks || "Normal") : "—") + '</b></span><span>Baterai <b>' + esc(soc) + '</b></span><span>Grid <b>' + esc(gridValue) + '</b></span></div>';
   }
 
+  function aturGarisEflow() {
+    var box = $("dashFlow");
+    if (!box) return;
+    var eflow = box.querySelector(".dash-eflow");
+    var img = eflow && eflow.querySelector(".ef-rumah");
+    var svg = eflow && eflow.querySelector(".ef-lines");
+    if (!eflow || !img || !svg) return;
+    var cr = eflow.getBoundingClientRect();
+    var ir = img.getBoundingClientRect();
+    if (cr.width < 50 || cr.height < 50) return;
+    if (!img.complete) img.addEventListener("load", aturGarisEflow, { once: true });
+    var nw = img.naturalWidth || 1461, nh = img.naturalHeight || 1024;
+    var skala = Math.min(ir.width / nw, ir.height / nh);
+    var dw = nw * skala, dh = nh * skala;
+    var dx = ir.left + (ir.width - dw) / 2 - cr.left;
+    var dy = ir.top + (ir.height - dh) / 2 - cr.top;
+    function titik(fx, fy) { return { x: dx + fx * dw, y: dy + fy * dh }; }
+    var kotak = {};
+    eflow.querySelectorAll(".ef-label").forEach(function (e) {
+      var m = String(e.className).match(/ef-(solar|grid|battery|load)/);
+      if (!m) return;
+      var r = e.getBoundingClientRect();
+      kotak[m[1]] = { left: r.left - cr.left, right: r.right - cr.left, top: r.top - cr.top, bottom: r.bottom - cr.top };
+    });
+    if (!kotak.solar || !kotak.grid || !kotak.battery || !kotak.load) return;
+    var target = {
+      solar: titik(0.33, 0.225),
+      grid: titik(0.875, 0.29),
+      battery: titik(0.71, 0.625),
+      load: titik(0.35, 0.62)
+    };
+    var awal = {
+      solar: { x: kotak.solar.right - 26, y: kotak.solar.bottom + 2 },
+      grid: { x: kotak.grid.left + 26, y: kotak.grid.bottom + 2 },
+      battery: { x: kotak.battery.left + 20, y: kotak.battery.top - 2 },
+      load: { x: kotak.load.right - 26, y: kotak.load.top - 2 }
+    };
+    function d(a, b) {
+      var k1 = a.x + (b.x - a.x) * 0.35, k2 = a.x + (b.x - a.x) * 0.68;
+      return "M" + a.x.toFixed(1) + " " + a.y.toFixed(1) + " C" + k1.toFixed(1) + " " + a.y.toFixed(1) +
+        " " + k2.toFixed(1) + " " + b.y.toFixed(1) + " " + b.x.toFixed(1) + " " + b.y.toFixed(1);
+    }
+    svg.setAttribute("viewBox", "0 0 " + cr.width + " " + cr.height);
+    var paths = svg.querySelectorAll("path");
+    if (paths[0]) paths[0].setAttribute("d", d(awal.solar, target.solar));
+    if (paths[1]) paths[1].setAttribute("d", d(awal.grid, target.grid));
+    if (paths[2]) paths[2].setAttribute("d", d(awal.battery, target.battery));
+    if (paths[3]) paths[3].setAttribute("d", d(awal.load, target.load));
+    var bulat = svg.querySelectorAll("circle");
+    var urut = ["solar", "grid", "battery", "load"];
+    urut.forEach(function (k, i) {
+      if (!bulat[i]) return;
+      bulat[i].setAttribute("cx", target[k].x.toFixed(1));
+      bulat[i].setAttribute("cy", target[k].y.toFixed(1));
+    });
+  }
+
   function renderFlow() {
     renderEnergyFlow($("dashFlow"), keadaan.live);
+    aturGarisEflow();
   }
 
   /* ---------------- Energy Analysis: PV Yield vs pemakaian meter ---------------- */
@@ -682,6 +740,10 @@
       keadaan.eaBulan = selBulan.value;
       renderEnergyAnalysis(keadaan.app);
     });
+    if (!keadaan.garisResize) {
+      keadaan.garisResize = true;
+      window.addEventListener("resize", function () { if (keadaan.aktif) aturGarisEflow(); });
+    }
     if (!el.classList.contains("hidden")) setAktif(true);
     else if ((window.location.hash || "").replace("#", "") === "dashboard") setAktif(true);
   }
