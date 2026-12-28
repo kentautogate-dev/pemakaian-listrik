@@ -305,8 +305,8 @@
     });
     if (!kotak.solar || !kotak.grid || !kotak.battery || !kotak.load) return;
     var target = {
-      solar: titik(0.33, 0.225),
-      grid: titik(0.875, 0.29),
+      solar: titik(0.335, 0.225),
+      grid: titik(0.835, 0.30),
       battery: titik(0.71, 0.625),
       load: titik(0.35, 0.62)
     };
