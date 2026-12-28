@@ -520,9 +520,12 @@
       var cx = x(i), bawah = T + ph;
       var pv = dariPv[i] || 0, mt = meter[i] || 0;
       var total = pv + mt;
+      var tokenNol = meter[i] !== null && meter[i] !== undefined && Number(meter[i]) === 0;
       if (pv > 0) {
         var hPv = (pv / skala) * ph;
-        bars += '<rect x="' + (cx - barW / 2) + '" y="' + (bawah - hPv) + '" width="' + barW + '" height="' + hPv + '" rx="3" fill="#075dc5"><title>' + esc(lab + ": Konsumsi Baterai " + angka(pv, 2) + " kWh • total " + angka(total, 2) + " kWh") + "</title></rect>";
+        var warnaPv = tokenNol ? "#f59e0b" : "#075dc5";
+        var judulPv = lab + ": Konsumsi Baterai " + angka(pv, 2) + " kWh" + (tokenNol ? " (token 0 kWh)" : "") + " \u2022 total " + angka(total, 2) + " kWh";
+        bars += '<rect x="' + (cx - barW / 2) + '" y="' + (bawah - hPv) + '" width="' + barW + '" height="' + hPv + '" rx="3" fill="' + warnaPv + '"><title>' + esc(judulPv) + "</title></rect>";
       }
       if (mt > 0) {
         var hMt = (mt / skala) * ph;
