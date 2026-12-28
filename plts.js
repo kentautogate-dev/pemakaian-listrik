@@ -74,6 +74,16 @@
     return angka(w, 0) + " W";
   }
 
+  function aturGarisPlts() {
+    var box = $("pltsStatusEnergyFlow");
+    if (box && window.EnergyFlowAturGaris) {
+      window.EnergyFlowAturGaris(box, {
+        solar: [0.72, 0.50], grid: [0.12, 0.50],
+        battery: [0.32, 0.64], load: [0.72, 0.70]
+      });
+    }
+  }
+
   function renderBelum(konfig) {
     var oauth = konfig && konfig.mode === "oauth";
     var html = '<div class="plts-onboarding">' +
@@ -88,6 +98,7 @@
       "</ul></div>";
     $("pltsStatus").innerHTML = html;
     if (window.EnergyFlowRender && $("pltsStatusEnergyFlow")) window.EnergyFlowRender($("pltsStatusEnergyFlow"), null);
+    aturGarisPlts();
     $("pltsWaktu").textContent = "";
   }
 
@@ -95,6 +106,7 @@
     $("pltsStatus").innerHTML = '<div class="plts-galat"><b>Tidak bisa mengambil data SolaxCloud.</b><p>' +
       esc(pesan || "kesalahan tidak diketahui") + "</p></div>";
     if (window.EnergyFlowRender && $("pltsStatusEnergyFlow")) window.EnergyFlowRender($("pltsStatusEnergyFlow"), null);
+    aturGarisPlts();
     $("pltsWaktu").textContent = "";
   }
 
@@ -215,6 +227,7 @@
 
     $("pltsStatus").innerHTML = html;
     if (window.EnergyFlowRender && $("pltsStatusEnergyFlow")) window.EnergyFlowRender($("pltsStatusEnergyFlow"), d);
+    aturGarisPlts();
     $("pltsWaktu").textContent = "Diperbarui: " + new Date().toLocaleTimeString("id-ID");
   }
 
@@ -547,6 +560,10 @@
       muat().then(function () { mulaiAuto(); });
     });
     $("pltsAuto").addEventListener("change", function () { if (this.checked) mulaiAuto(); else hentikanAuto(); });
+    if (!keadaan.garisResize) {
+      keadaan.garisResize = true;
+      window.addEventListener("resize", function () { if (keadaan.halaman) aturGarisPlts(); });
+    }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) hentikanAuto();
       else if (keadaan.halaman && $("pltsAuto").checked) { muat(); mulaiAuto(); }
