@@ -353,13 +353,13 @@
       if (!r || !r.tanggal) return;
       var dasar = peta[r.tanggal] ? Object.assign({}, peta[r.tanggal]) : {};
       dasar.tanggal = r.tanggal;
-      ["pvYield", "consumptionKwh", "importKwh", "exportKwh"].forEach(function (k) {
+      ["pvYield", "consumptionKwh", "importKwh", "exportKwh", "directPvKwh"].forEach(function (k) {
         if (r[k] !== null && r[k] !== undefined) dasar[k] = r[k];
       });
       peta[r.tanggal] = dasar;
     });
     var solax = Object.keys(peta).sort().map(function (k) { return peta[k]; });
-    var pvByDate = {}, consByDate = {}, importByDate = {};
+    var pvByDate = {}, consByDate = {}, importByDate = {}, directPvByDate = {}, directPvByMonth = {}, directPvByYear = {};
     var usageByDate = {}, usageByMonth = {}, usageByYear = {};
     var appHarian = h && Array.isArray(h.harian) ? h.harian : [];
     appHarian.forEach(function (r) {
@@ -377,6 +377,13 @@
       if (!/^\d{4}-\d{2}-\d{2}$/.test(t)) return;
       var pv = Number(r.pvYield) || 0, cons = Number(r.consumptionKwh) || 0, imp = Number(r.importKwh) || 0;
       pvByDate[t] = pv; consByDate[t] = cons; importByDate[t] = imp;
+      var dp = r.directPvKwh;
+      if (dp !== null && dp !== undefined) {
+        dp = Number(dp) || 0;
+        directPvByDate[t] = dp;
+        directPvByMonth[t.slice(0, 7)] = (directPvByMonth[t.slice(0, 7)] || 0) + dp;
+        directPvByYear[t.slice(0, 4)] = (directPvByYear[t.slice(0, 4)] || 0) + dp;
+      }
       var mk = t.slice(0, 7), yk = t.slice(0, 4);
       if (!months[mk]) months[mk] = { key: mk, pv: 0, cons: 0, import: 0 };
       if (!years[yk]) years[yk] = { key: yk, pv: 0, cons: 0, import: 0 };
@@ -385,6 +392,7 @@
     });
     return {
       solax: solax, pvByDate: pvByDate, consByDate: consByDate, importByDate: importByDate,
+      directPvByDate: directPvByDate, directPvByMonth: directPvByMonth, directPvByYear: directPvByYear,
       usageByDate: usageByDate, usageByMonth: usageByMonth, usageByYear: usageByYear,
       months: Object.keys(months).sort().map(function (k) { return months[k]; }),
       years: Object.keys(years).sort().map(function (k) { return years[k]; })
@@ -426,7 +434,7 @@
     }
     if (sel) sel.classList.toggle("hidden", keadaan.eaMode !== "harian");
 
-    var labels = [], pv = [], total = [], dariPv = [], meter = [], mode = keadaan.eaMode || "harian";
+    var labels = [], pv = [], total = [], dariPv = [], meter = [], langsung = [], mode = keadaan.eaMode || "harian";
     if (mode === "harian") {
       var key = keadaan.eaBulan;
       var bagian = key.split("-"), th = Number(bagian[0]), bl = Number(bagian[1]);
@@ -439,6 +447,7 @@
         total.push(c);
         dariPv.push(c == null ? null : Math.max(0, c - (imp || 0)));
         meter.push(data.usageByDate[tgl] ?? null);
+        langsung.push(data.directPvByDate[tgl] ?? null);
       }
     } else if (mode === "bulanan") {
       data.months.forEach(function (m) {
@@ -446,6 +455,7 @@
         pv.push(m.pv); total.push(m.cons);
         dariPv.push(Math.max(0, m.cons - m.import));
         meter.push(data.usageByMonth[m.key] ?? null);
+        langsung.push(data.directPvByMonth[m.key] ?? null);
       });
     } else {
       data.years.forEach(function (y) {
@@ -453,24 +463,26 @@
         pv.push(y.pv); total.push(y.cons);
         dariPv.push(Math.max(0, y.cons - y.import));
         meter.push(data.usageByYear[y.key] ?? null);
+        langsung.push(data.directPvByYear[y.key] ?? null);
       });
     }
 
-    var pvTotal = 0, totalCons = 0, pvHome = 0, meterTotal = 0, meterCount = 0, totalGabungan = 0;
+    var pvTotal = 0, totalCons = 0, pvHome = 0, meterTotal = 0, meterCount = 0, totalGabungan = 0, langsungTotal = 0, langsungCount = 0;
     pv.forEach(function (v) { if (v != null) pvTotal += v; });
     total.forEach(function (v) { if (v != null) totalCons += v; });
     dariPv.forEach(function (v) { if (v != null) pvHome += v; });
     meter.forEach(function (v) { if (v != null) { meterTotal += v; meterCount++; } });
+    langsung.forEach(function (v) { if (v != null) { langsungTotal += v; langsungCount++; } });
     labels.forEach(function (_, i) {
       var pv = dariPv[i] || 0, mt = meter[i] || 0;
       if (dariPv[i] != null || meter[i] != null) totalGabungan += pv + mt;
     });
 
-    renderEaSummary(pvTotal, totalCons, pvHome, meterTotal, meterCount, totalGabungan, mode);
-    renderEaChart(labels, dariPv, meter);
+    renderEaSummary(pvTotal, totalCons, pvHome, meterTotal, meterCount, totalGabungan, langsungTotal, langsungCount, mode);
+    renderEaChart(labels, dariPv, meter, langsung);
   }
 
-  function renderEaSummary(pv, cons, pvHome, meter, meterCount, totalGabungan, mode) {
+  function renderEaSummary(pv, cons, pvHome, meter, meterCount, totalGabungan, langsung, langsungCount, mode) {
     var box = $("dashEaSummary");
     if (!box) return;
     var periode = mode === "harian" ? "bulan ini" : mode === "bulanan" ? "Mei–November 2026" : "tahun 2026";
@@ -484,17 +496,19 @@
     }
     box.innerHTML =
       kartu("PV Yield", angka(pv, 2) + " kWh", "produksi surya", "pv", pv) +
+      kartu("Konsumsi PV Langsung", langsungCount ? angka(langsung, 2) + " kWh" : "—", langsungCount ? "siang hari, tanpa baterai/token" : "belum ada data", "langsung", langsungCount ? langsung : null) +
       kartu("Konsumsi Baterai", angka(pvHome, 2) + " kWh", porsiPv == null ? "porsi —" : "porsi " + angka(porsiPv, 0) + "%", "pvhome", pvHome) +
       kartu("Pemakaian token/meter", meter ? angka(meter, 2) + " kWh" : "—", meterCount + " " + satuan, "token", meter || null) +
       kartu("Total pemakaian", angka(totalGabungan, 2) + " kWh", "Konsumsi Baterai + token", "total", totalGabungan);
   }
 
-  function renderEaChart(labels, dariPv, meter) {
+  function renderEaChart(labels, dariPv, meter, langsung) {
     var box = $("dashEaChart");
     if (!box) return;
     var all = [];
     labels.forEach(function (_, i) {
       if (dariPv[i] != null || meter[i] != null) all.push((dariPv[i] || 0) + (meter[i] || 0));
+      if (langsung && langsung[i] != null) all.push(langsung[i]);
     });
     if (!labels.length || !all.length) {
       box.innerHTML = '<div class="dash-chart-empty">Belum ada data untuk periode ini.</div>';
@@ -536,8 +550,23 @@
         grid += '<text x="' + cx + '" y="' + (H - 15) + '" text-anchor="middle" font-size="10.5" fill="#8ba0b8">' + esc(lab) + "</text>";
       }
     });
-    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafik Konsumsi Baterai dan pemakaian token">' +
-      grid + bars + '<text x="8" y="12" font-size="10" fill="#8ba0b8">kWh</text></svg>';
+    var garisLangsung = "", titikLangsung = [], segmen = [];
+    labels.forEach(function (lab, i) {
+      var v = langsung ? langsung[i] : null;
+      if (v == null) { if (titikLangsung.length) segmen.push(titikLangsung); titikLangsung = []; return; }
+      titikLangsung.push({ x: x(i), y: y(v), lab: lab, nilai: v });
+    });
+    if (titikLangsung.length) segmen.push(titikLangsung);
+    segmen.forEach(function (pts) {
+      if (pts.length > 1) {
+        garisLangsung += '<polyline points="' + pts.map(function (p) { return p.x.toFixed(1) + "," + p.y.toFixed(1); }).join(" ") + '" fill="none" stroke="#0d9488" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+      pts.forEach(function (p) {
+        garisLangsung += '<circle cx="' + p.x.toFixed(1) + '" cy="' + p.y.toFixed(1) + '" r="3.6" fill="#0d9488" stroke="#fff" stroke-width="1.2"><title>' + esc(p.lab + ": PV langsung " + angka(p.nilai, 2) + " kWh") + "</title></circle>";
+      });
+    });
+    box.innerHTML = '<svg viewBox="0 0 ' + W + " " + H + '" role="img" aria-label="Grafik Konsumsi Baterai, pemakaian token, dan PV langsung">' +
+      grid + bars + garisLangsung + '<text x="8" y="12" font-size="10" fill="#8ba0b8">kWh</text></svg>';
   }
 
   function renderEaLive() {

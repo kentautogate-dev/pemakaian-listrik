@@ -1062,6 +1062,37 @@ function tanggalLokal(d = new Date()) {
   return d.getFullYear() + "-" + dua(d.getMonth() + 1) + "-" + dua(d.getDate());
 }
 
+function menitDariWaktu(waktu) {
+  const p = String(waktu || "").split(":");
+  const h = Number(p[0]), m = Number(p[1]);
+  return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null;
+}
+
+/** Perkiraan pemakaian listrik langsung dari PV (siang hari), tanpa baterai/token. */
+function hitungPvLangsungHariIni() {
+  const arsip = bacaGrafik();
+  if (!arsip || arsip.tanggal !== tanggalLokal()) return null;
+  const sampel = Array.isArray(arsip.sampel) ? arsip.sampel : [];
+  if (!sampel.length) return null;
+  let wh = 0, ada = false;
+  for (let i = 0; i < sampel.length; i++) {
+    const a = sampel[i] || {};
+    const pv = angkaAtauNull(a.pvW), beban = angkaAtauNull(a.bebanW);
+    if (pv === null || beban === null) continue;
+    const daya = Math.max(0, Math.min(pv, beban));
+    const b = sampel[i + 1];
+    const ma = menitDariWaktu(a.waktu), mb = b ? menitDariWaktu(b.waktu) : null;
+    let dt = 1;
+    if (b && ma !== null && mb !== null) {
+      const selisih = mb - ma;
+      if (selisih > 0) dt = Math.min(selisih, 5);
+    }
+    wh += daya * (dt / 60);
+    ada = true;
+  }
+  return ada ? angka2(wh / 1000) : null;
+}
+
 function catatHarianAuto(data) {
   if (!data) return;
   const tanggal = tanggalLokal();
@@ -1082,6 +1113,7 @@ function catatHarianAuto(data) {
     exportKwh: angka2(exp),
     chargeKwh: angka2(chg),
     dischargeKwh: angka2(dis),
+    directPvKwh: hitungPvLangsungHariIni(),
     updatedAt: isoWaktu(),
     final: false
   };
