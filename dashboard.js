@@ -478,14 +478,56 @@
       if (dariPv[i] != null || meter[i] != null) totalGabungan += pv + mt;
     });
 
-    renderEaSummary(pvTotal, totalCons, pvHome, meterTotal, meterCount, totalGabungan, langsungTotal, langsungCount, mode);
+    var periodeTeks = "";
+    if (mode === "harian") periodeTeks = "Total " + labelBulan(keadaan.eaBulan);
+    else if (mode === "bulanan") {
+      var kAwal = data.months.length ? data.months[0].key : "";
+      var kAkhir = data.months.length ? data.months[data.months.length - 1].key : "";
+      periodeTeks = kAwal && kAkhir ? "Total " + labelBulan(kAwal) + " – " + labelBulan(kAkhir) : "Total bulanan";
+    } else {
+      periodeTeks = data.years.length ? "Total tahun " + data.years[data.years.length - 1].key : "Total tahunan";
+    }
+    var elPeriode = $("dashEaPeriodeLabel");
+    if (elPeriode) elPeriode.textContent = periodeTeks;
+
+    renderEaHariIni(data);
+    renderEaSummary(pvTotal, totalCons, pvHome, meterTotal, meterCount, totalGabungan, langsungTotal, langsungCount, mode, periodeTeks);
     renderEaChart(labels, dariPv, meter, langsung);
   }
 
-  function renderEaSummary(pv, cons, pvHome, meter, meterCount, totalGabungan, langsung, langsungCount, mode) {
+  function renderEaHariIni(data) {
+    var box = $("dashEaHariIniIsi");
+    if (!box) return;
+    var d = new Date();
+    var key = d.getFullYear() + "-" + (d.getMonth() + 1 < 10 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+    var labelTgl = d.toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+    var elTgl = $("dashEaHariIniTanggal");
+    if (elTgl) elTgl.textContent = labelTgl;
+    var pvT = data.pvByDate[key] ?? null;
+    var langsungT = data.directPvByDate[key] ?? null;
+    var consT = data.consByDate[key] ?? null;
+    var impT = data.importByDate[key] ?? null;
+    var bateraiT = consT == null ? null : Math.max(0, consT - (impT || 0));
+    var tokenT = data.usageByDate[key] ?? null;
+    var totalT = (bateraiT != null || tokenT != null) ? (bateraiT || 0) + (tokenT || 0) : null;
+    var harga = keadaan.app && keadaan.app.settings ? Number(keadaan.app.settings.hargaKwh) || 1835 : 1835;
+    function kartu(label, nilai, sub, warna, kwh) {
+      var kali = kwh === null || kwh === undefined ? "—" :
+        angka(kwh, 2) + " kWh × " + rp(harga) + " = " + rp(Math.round(kwh * harga));
+      return '<div class="dash-ea-stat ' + (warna || "") + '"><span>' + esc(label) + "</span><b>" + esc(nilai) + "</b><small>" + esc(sub) + '</small><em class="dash-ea-kali">' + esc(kali) + "</em></div>";
+    }
+    box.innerHTML =
+      kartu("PV Yield", pvT == null ? "—" : angka(pvT, 2) + " kWh", "hari ini", "pv", pvT) +
+      kartu("Konsumsi PV Langsung", langsungT == null ? "—" : angka(langsungT, 2) + " kWh", "langsung siang", "langsung", langsungT) +
+      kartu("Konsumsi Baterai", bateraiT == null ? "—" : angka(bateraiT, 2) + " kWh", "PV/baterai ke rumah", "pvhome", bateraiT) +
+      kartu("Pemakaian token/meter", tokenT == null ? "—" : angka(tokenT, 2) + " kWh", "catatan hari ini", "token", tokenT) +
+      kartu("Total pemakaian", totalT == null ? "—" : angka(totalT, 2) + " kWh", "Konsumsi Baterai + token", "total", totalT);
+  }
+
+  function renderEaSummary(pv, cons, pvHome, meter, meterCount, totalGabungan, langsung, langsungCount, mode, periodeTeks) {
     var box = $("dashEaSummary");
     if (!box) return;
-    var periode = mode === "harian" ? "bulan ini" : mode === "bulanan" ? "Mei–November 2026" : "tahun 2026";
+    var periode = periodeTeks || (mode === "harian" ? labelBulan(keadaan.eaBulan) : mode === "bulanan" ? "semua bulan" : "tahun 2026");
     var satuan = mode === "harian" ? "hari tercatat" : mode === "bulanan" ? "bulan tercatat" : "tahun tercatat";
     var porsiPv = cons > 0 ? pvHome / cons * 100 : null;
     var harga = keadaan.app && keadaan.app.settings ? Number(keadaan.app.settings.hargaKwh) || 1835 : 1835;
@@ -496,7 +538,7 @@
     }
     box.innerHTML =
       kartu("PV Yield", angka(pv, 2) + " kWh", "produksi surya", "pv", pv) +
-      kartu("Konsumsi PV Langsung", langsungCount ? angka(langsung, 2) + " kWh" : "—", langsungCount ? "siang hari, tanpa baterai/token" : "belum ada data", "langsung", langsungCount ? langsung : null) +
+      kartu("Konsumsi PV Langsung", langsungCount ? angka(langsung, 2) + " kWh" : "—", langsungCount ? "data tersedia " + langsungCount + " " + satuan : "belum ada data", "langsung", langsungCount ? langsung : null) +
       kartu("Konsumsi Baterai", angka(pvHome, 2) + " kWh", porsiPv == null ? "porsi —" : "porsi " + angka(porsiPv, 0) + "%", "pvhome", pvHome) +
       kartu("Pemakaian token/meter", meter ? angka(meter, 2) + " kWh" : "—", meterCount + " " + satuan, "token", meter || null) +
       kartu("Total pemakaian", angka(totalGabungan, 2) + " kWh", "Konsumsi Baterai + token", "total", totalGabungan);

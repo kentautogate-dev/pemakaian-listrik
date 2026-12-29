@@ -768,3 +768,34 @@
 #halaman-dashboard .dash-ea-stat.langsung b { color: #0d9488; }
 @media (max-width: 1100px) { #halaman-dashboard .dash-ea-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 900px) { #halaman-dashboard .dash-ea-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Ringkasan hari ini terpisah dari total periode */
+#halaman-dashboard .dash-ea-hariini {
+  margin: 4px 0 8px;
+  padding: 9px 11px 10px;
+  border: 1px solid rgba(13, 148, 136, .28);
+  border-radius: 12px;
+  background: rgba(240, 253, 250, .68);
+}
+#halaman-dashboard .dash-ea-hariini-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  margin-bottom: 7px; font-size: .68rem; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase; color: #0f766e;
+}
+#halaman-dashboard .dash-ea-hariini-head span:last-child {
+  font-size: .64rem; font-weight: 600; letter-spacing: 0; text-transform: none;
+  color: #58708f; margin-left: auto;
+}
+#halaman-dashboard .dash-ea-hariini-isi {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+}
+#halaman-dashboard .dash-ea-periode-label {
+  margin: 9px 0 4px; font-size: .64rem; font-weight: 800;
+  letter-spacing: .05em; text-transform: uppercase; color: #6b7f99;
+}
+@media (max-width: 1100px) {
+  #halaman-dashboard .dash-ea-hariini-isi { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  #halaman-dashboard .dash-ea-hariini-isi { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

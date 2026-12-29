@@ -6,7 +6,7 @@
 <meta name="description" content="Pencatat pemakaian kWh listrik rumah dari angka sisa token/meteran, otomatis menghitung pemakaian dan biaya.">
 <title>Pemakaian Listrik Rumah — Catatan kWh &amp; Biaya</title>
 <link rel="stylesheet" href="styles.css?v=20261225">
-<link rel="stylesheet" href="dashboard.css?v=20261228">
+<link rel="stylesheet" href="dashboard.css?v=20261229">
 <link rel="stylesheet" href="energy-flow.css">
 <link rel="stylesheet" href="plts-glass.css">
 <link rel="stylesheet" href="app-glass.css?v=20261203">
@@ -637,6 +637,11 @@
             <select id="dashEaBulan" class="dash-ea-select" aria-label="Pilih bulan"></select>
           </div>
         </div>
+        <div class="dash-ea-hariini" id="dashEaHariIni">
+          <div class="dash-ea-hariini-head"><span>Hari ini</span><span id="dashEaHariIniTanggal"></span></div>
+          <div class="dash-ea-hariini-isi" id="dashEaHariIniIsi"></div>
+        </div>
+        <div class="dash-ea-periode-label" id="dashEaPeriodeLabel">Total periode</div>
         <div id="dashEaSummary" class="dash-ea-summary"></div>
         <div id="dashEaLive" class="dash-ea-live"></div>
         <div id="dashEaChart" class="dash-chart dash-ea-chart"><div class="dash-chart-empty">Memuat analisis…</div></div>
@@ -724,7 +729,7 @@
 <script src="solax-harian-2026.js?v=20261203b"></script>
 <script src="app.js?v=20261225"></script>
 <script src="backup.js?v=20261203"></script>
-<script src="dashboard.js?v=20261229"></script>
+<script src="dashboard.js?v=20261229c"></script>
 <script src="plts.js?v=20261228"></script>
 </body>
 </html>
