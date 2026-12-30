@@ -417,7 +417,7 @@
     if (box) box.innerHTML = '<div class="plts-grafik-kosong">' + esc(pesan || "Grafik belum tersedia.") + "</div>";
     var info = $("pltsGrafikInfo");
     if (info) info.textContent = pesan || "";
-    var ev = $("pltsGrafikSwitch");
+    var ev = $("pltsGrafikMeet");
     if (ev) ev.innerHTML = "";
   }
 
@@ -494,27 +494,26 @@
       var tanggal = String(j.tanggal || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3-$2-$1");
       info.textContent = "Tanggal " + tanggal + " \u2022 " + sampel.length + " sampel \u2022 terakhir " + sampel[sampel.length - 1].waktu;
     }
-    renderGrafikSwitch(sampel);
+    renderGrafikMeet(sampel);
   }
 
-  function renderGrafikSwitch(sampel) {
-    var box = $("pltsGrafikSwitch");
+  function renderGrafikMeet(sampel) {
+    var box = $("pltsGrafikMeet");
     if (!box) return;
-    var idxSwitch = -1, lastBattery = -1;
+    var best = null;
     for (var i = 0; i < sampel.length; i++) {
       var bat = Number(sampel[i].batPowerW);
-      var grid = Number(sampel[i].gridW);
-      if (!isFinite(bat)) bat = 0;
-      if (!isFinite(grid)) grid = 0;
-      if (bat < -20) lastBattery = i;
-      if (grid < -20 && Math.abs(bat) <= 20) { idxSwitch = i; break; }
+      var beban = Number(sampel[i].bebanW);
+      if (!isFinite(bat) || !isFinite(beban)) continue;
+      var nilai = Math.abs(bat) + Math.abs(beban);
+      if (best === null || nilai < best.nilai) best = { idx: i, nilai: nilai, bat: bat, beban: beban };
     }
-    var waktu = idxSwitch >= 0 ? sampel[idxSwitch].waktu : "\u2014";
-    var info = "belum switch ke grid";
-    if (idxSwitch >= 0) info = "baterai berhenti \u2022 grid mulai impor";
-    else if (lastBattery >= 0) info = "baterai terakhir dipakai " + sampel[lastBattery].waktu + " \u2022 grid 0";
-    else info = "tidak ada pemakaian baterai/grid";
-    box.innerHTML = '<div class="plts-ge switch"><span>Baterai \u2192 Grid</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
+    var event = best && best.nilai <= 150 ? best : null;
+    var waktu = event ? sampel[event.idx].waktu : "\u2014";
+    var info = "belum ada titik terendah \u2248 0 W";
+    if (event) info = "baterai " + angka(Math.abs(event.bat), 0) + " W \u2022 konsumsi " + angka(Math.abs(event.beban), 0) + " W";
+    else if (best) info += " (terendah " + sampel[best.idx].waktu + " \u2022 " + angka(best.nilai, 0) + " W)";
+    box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
   }
 
   /* ---------------- muat data ---------------- */

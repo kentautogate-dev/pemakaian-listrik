@@ -1093,6 +1093,22 @@ function hitungPvLangsungHariIni() {
   return ada ? angka2(wh / 1000) : null;
 }
 
+/** Jam titik terendah saat daya baterai + beban rumah mendekati 0 W. */
+function hitungJamPertemuanBateraiKonsumsi() {
+  const arsip = bacaGrafik();
+  if (!arsip || arsip.tanggal !== tanggalLokal()) return null;
+  const sampel = Array.isArray(arsip.sampel) ? arsip.sampel : [];
+  let best = null;
+  for (let i = 0; i < sampel.length; i++) {
+    const s = sampel[i] || {};
+    const bat = angkaAtauNull(s.batPowerW), beban = angkaAtauNull(s.bebanW);
+    if (bat === null || beban === null) continue;
+    const nilai = Math.abs(bat) + Math.abs(beban);
+    if (!best || nilai < best.nilai) best = { i: i, nilai: nilai, waktu: s.waktu };
+  }
+  return best && best.nilai <= 150 ? best.waktu : null;
+}
+
 function catatHarianAuto(data) {
   if (!data) return;
   const tanggal = tanggalLokal();
@@ -1114,6 +1130,7 @@ function catatHarianAuto(data) {
     chargeKwh: angka2(chg),
     dischargeKwh: angka2(dis),
     directPvKwh: hitungPvLangsungHariIni(),
+    batteryLoadMeetAt: hitungJamPertemuanBateraiKonsumsi(),
     updatedAt: isoWaktu(),
     final: false
   };

@@ -1097,3 +1097,13 @@ code {
 .plts-ge.switch { border-color: rgba(14, 116, 144, .32); background: rgba(240, 249, 255, .82); }
 .plts-ge.switch b { color: #0e7490; }
 @media (max-width: 520px) { .plts-grafik-switch { grid-template-columns: 1fr; } }
+
+
+/* Kolom jam titik terendah pertemuan Baterai dan Konsumsi */
+.plts-grafik-meet {
+  display: grid; grid-template-columns: minmax(220px, 320px);
+  gap: 8px; margin: 8px 0 2px;
+}
+.plts-ge.meet { border-color: rgba(124, 58, 237, .3); background: rgba(245, 243, 255, .82); }
+.plts-ge.meet b { color: #6d28d9; }
+@media (max-width: 520px) { .plts-grafik-meet { grid-template-columns: 1fr; } }
