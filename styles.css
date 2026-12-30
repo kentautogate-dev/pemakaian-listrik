@@ -1087,3 +1087,13 @@ code {
 .plts-ge.cutoff b { color: #0f766e; }
 @media (max-width: 900px) { .plts-grafik-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 520px) { .plts-grafik-events { grid-template-columns: 1fr 1fr; } }
+
+
+/* Kolom waktu baterai berhenti dan switch ke grid */
+.plts-grafik-switch {
+  display: grid; grid-template-columns: minmax(190px, 280px);
+  gap: 8px; margin: 8px 0 2px;
+}
+.plts-ge.switch { border-color: rgba(14, 116, 144, .32); background: rgba(240, 249, 255, .82); }
+.plts-ge.switch b { color: #0e7490; }
+@media (max-width: 520px) { .plts-grafik-switch { grid-template-columns: 1fr; } }
