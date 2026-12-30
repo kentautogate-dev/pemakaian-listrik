@@ -494,12 +494,22 @@
       var tanggal = String(j.tanggal || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3-$2-$1");
       info.textContent = "Tanggal " + tanggal + " \u2022 " + sampel.length + " sampel \u2022 terakhir " + sampel[sampel.length - 1].waktu;
     }
-    renderGrafikMeet(sampel);
+    renderGrafikMeet(sampel, j.tanggal);
   }
 
-  function renderGrafikMeet(sampel) {
+  function renderGrafikMeet(sampel, tanggal) {
     var box = $("pltsGrafikMeet");
     if (!box) return;
+    var hijau = window.SOLAX_GREEN_MEET && window.SOLAX_GREEN_MEET[tanggal];
+    if (hijau) {
+      var waktu = hijau.waktu || "\u2014";
+      var info = "belum ada titik terendah";
+      if (hijau.waktu) info = "baterai " + angka(hijau.battery || 0, 0) + " W \u2022 konsumsi " + angka(hijau.load || 0, 0) + " W";
+      else if (hijau.best) info = "titik terendah " + (hijau.best.waktu || "\u2014") + " \u2022 " + angka(hijau.best.nilai || 0, 0) + " W";
+      box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info + " \u2022 sumber Solax green") + "</small></div>";
+      renderGrafikMeetHistory();
+      return;
+    }
     var best = null;
     for (var i = 0; i < sampel.length; i++) {
       var bat = Number(sampel[i].batPowerW);
@@ -509,11 +519,32 @@
       if (best === null || nilai < best.nilai) best = { idx: i, nilai: nilai, bat: bat, beban: beban };
     }
     var event = best && best.nilai <= 150 ? best : null;
-    var waktu = event ? sampel[event.idx].waktu : "\u2014";
-    var info = "belum ada titik terendah \u2248 0 W";
-    if (event) info = "baterai " + angka(Math.abs(event.bat), 0) + " W \u2022 konsumsi " + angka(Math.abs(event.beban), 0) + " W";
-    else if (best) info += " (terendah " + sampel[best.idx].waktu + " \u2022 " + angka(best.nilai, 0) + " W)";
-    box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
+    var waktu2 = event ? sampel[event.idx].waktu : "\u2014";
+    var info2 = "belum ada titik terendah \u2248 0 W";
+    if (event) info2 = "baterai " + angka(Math.abs(event.bat), 0) + " W \u2022 konsumsi " + angka(Math.abs(event.beban), 0) + " W";
+    else if (best) info2 += " (terendah " + sampel[best.idx].waktu + " \u2022 " + angka(best.nilai, 0) + " W)";
+    box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu2) + "</b><small>" + esc(info2) + "</small></div>";
+    renderGrafikMeetHistory();
+  }
+
+  function renderGrafikMeetHistory() {
+    var box = $("pltsMeetHistory");
+    if (!box) return;
+    var data = window.SOLAX_GREEN_MEET || {};
+    var keys = Object.keys(data).sort().reverse();
+    if (!keys.length) { box.innerHTML = ""; return; }
+    var nama = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+    var labelBulan = "";
+    if (keys.length) {
+      var p = keys[0].split("-");
+      labelBulan = " " + (nama[Number(p[1]) - 1] || "") + " " + p[0];
+    }
+    box.innerHTML = '<div class="plts-meet-history-judul">Riwayat titik terendah Baterai\u2013Konsumsi \u2014' + esc(labelBulan) + '</div><div class="plts-meet-history-grid">' +
+      keys.map(function (k) {
+        var d = k.split("-"), r = data[k] || {};
+        var tgl = Number(d[2]) + " " + (nama[Number(d[1]) - 1] || "");
+        return '<div class="plts-meet-item' + (r.waktu ? "" : " kosong") + '"><span>' + esc(tgl) + "</span><b>" + esc(r.waktu || "\u2014") + "</b></div>";
+      }).join("") + "</div>";
   }
 
   /* ---------------- muat data ---------------- */

@@ -1,0 +1,462 @@
+﻿[
+    {
+        "tanggal":  "2026-12-30",
+        "event":  {
+                      "waktu":  "06:40",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:40",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-29",
+        "event":  {
+                      "waktu":  "06:25",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:25",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-28",
+        "event":  {
+                      "waktu":  "02:45",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "02:45",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-27",
+        "event":  {
+                      "waktu":  "04:55",
+                      "nilai":  0,
+                      "load":  0,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "04:55",
+                     "nilai":  0,
+                     "load":  0,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-26",
+        "event":  {
+                      "waktu":  "07:10",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "07:10",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-25",
+        "event":  null,
+        "best":  {
+                     "waktu":  "07:10",
+                     "nilai":  181,
+                     "load":  181,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-24",
+        "event":  {
+                      "waktu":  "00:05",
+                      "nilai":  57,
+                      "load":  57,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "00:05",
+                     "nilai":  57,
+                     "load":  57,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-23",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-22",
+        "event":  {
+                      "waktu":  "06:15",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:15",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-21",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-20",
+        "event":  {
+                      "waktu":  "00:55",
+                      "nilai":  57,
+                      "load":  57,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "00:55",
+                     "nilai":  57,
+                     "load":  57,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-19",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-18",
+        "event":  null,
+        "best":  {
+                     "waktu":  "06:55",
+                     "nilai":  187,
+                     "load":  187,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-17",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-16",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-15",
+        "event":  {
+                      "waktu":  "06:25",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:25",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-14",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-13",
+        "event":  {
+                      "waktu":  "06:25",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:25",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-12",
+        "event":  {
+                      "waktu":  "06:40",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:40",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-11",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-10",
+        "event":  {
+                      "waktu":  "06:20",
+                      "nilai":  57,
+                      "load":  57,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:20",
+                     "nilai":  57,
+                     "load":  57,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-09",
+        "event":  {
+                      "waktu":  "06:25",
+                      "nilai":  56,
+                      "load":  56,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:25",
+                     "nilai":  56,
+                     "load":  56,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-08",
+        "event":  {
+                      "waktu":  "06:30",
+                      "nilai":  57,
+                      "load":  57,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:30",
+                     "nilai":  57,
+                     "load":  57,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-07",
+        "event":  {
+                      "waktu":  "06:25",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:25",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-06",
+        "event":  {
+                      "waktu":  "05:15",
+                      "nilai":  0,
+                      "load":  0,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "05:15",
+                     "nilai":  0,
+                     "load":  0,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-05",
+        "event":  null,
+        "best":  {
+                     "waktu":  "07:15",
+                     "nilai":  364,
+                     "load":  364,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-04",
+        "event":  {
+                      "waktu":  "06:35",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:35",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-03",
+        "event":  {
+                      "waktu":  "06:45",
+                      "nilai":  145,
+                      "load":  145,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:45",
+                     "nilai":  145,
+                     "load":  145,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-02",
+        "event":  null,
+        "best":  {
+                     "waktu":  "05:30",
+                     "nilai":  290,
+                     "load":  143,
+                     "battery":  -147
+                 },
+        "jumlah":  288
+    },
+    {
+        "tanggal":  "2026-12-01",
+        "event":  {
+                      "waktu":  "06:00",
+                      "nilai":  55,
+                      "load":  55,
+                      "battery":  0
+                  },
+        "best":  {
+                     "waktu":  "06:00",
+                     "nilai":  55,
+                     "load":  55,
+                     "battery":  0
+                 },
+        "jumlah":  288
+    }
+]
