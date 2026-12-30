@@ -1124,3 +1124,13 @@ code {
 .plts-meet-item b { color: #0f766e; font-size: .7rem; }
 .plts-meet-item.kosong b { color: #94a3b8; }
 @media (max-width: 900px) { .plts-meet-history-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+
+/* Kelompok bulan/tahun riwayat pertemuan */
+.plts-meet-bulan { margin-top: 9px; }
+.plts-meet-bulan-judul {
+  font-size: .68rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: #334155; margin: 0 0 5px;
+}
+.plts-meet-bulan-judul small { font-weight: 600; text-transform: none; letter-spacing: 0; color: #6b7f99; margin-left: 5px; }
+.plts-meet-history-grid { max-height: none; }

@@ -534,17 +534,19 @@
     var keys = Object.keys(data).sort().reverse();
     if (!keys.length) { box.innerHTML = ""; return; }
     var nama = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
-    var labelBulan = "";
-    if (keys.length) {
-      var p = keys[0].split("-");
-      labelBulan = " " + (nama[Number(p[1]) - 1] || "") + " " + p[0];
-    }
-    box.innerHTML = '<div class="plts-meet-history-judul">Riwayat titik terendah Baterai\u2013Konsumsi \u2014' + esc(labelBulan) + '</div><div class="plts-meet-history-grid">' +
-      keys.map(function (k) {
+    var grup = {};
+    keys.forEach(function (k) { var mk = k.slice(0, 7); if (!grup[mk]) grup[mk] = []; grup[mk].push(k); });
+    var bulan = Object.keys(grup).sort().reverse();
+    box.innerHTML = bulan.map(function (mk) {
+      var b = mk.split("-");
+      var judul = (nama[Number(b[1]) - 1] || b[1]) + " " + b[0];
+      var isi = grup[mk].map(function (k) {
         var d = k.split("-"), r = data[k] || {};
         var tgl = Number(d[2]) + " " + (nama[Number(d[1]) - 1] || "");
         return '<div class="plts-meet-item' + (r.waktu ? "" : " kosong") + '"><span>' + esc(tgl) + "</span><b>" + esc(r.waktu || "\u2014") + "</b></div>";
-      }).join("") + "</div>";
+      }).join("");
+      return '<div class="plts-meet-bulan"><div class="plts-meet-bulan-judul">' + esc(judul) + ' <small>' + grup[mk].length + ' hari</small></div><div class="plts-meet-history-grid">' + isi + "</div></div>";
+    }).join("");
   }
 
   /* ---------------- muat data ---------------- */
