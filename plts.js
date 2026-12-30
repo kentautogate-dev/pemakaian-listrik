@@ -521,7 +521,7 @@
       if (tokenNol) info = "token 0 kWh \u2022 tidak switch ke grid";
       else if (hijau.waktu && hijau.drop) info = "beban " + angka(hijau.drop.l0, 0) + " \u2192 " + angka(hijau.drop.l1, 0) + " W \u2022 sumber Solax green";
       else if (hijau.waktu) info = "sumber Solax green";
-      box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
+      box.innerHTML = '<div class="plts-ge meet"><span>WAKTU PEMAKAIAN GRID PLN</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
       renderGrafikMeetHistory();
       return;
     }
@@ -544,7 +544,7 @@
     var waktu2 = event && !tokenNol ? sampel[event.idx].waktu : "\u2014";
     var info2 = tokenNol ? "token 0 kWh \u2022 tidak switch ke grid" : "belum ada penurunan beban ke ~55 W";
     if (event && !tokenNol) info2 = "beban " + angka(event.l0, 0) + " \u2192 " + angka(event.l1, 0) + " W";
-    box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu2) + "</b><small>" + esc(info2) + "</small></div>";
+    box.innerHTML = '<div class="plts-ge meet"><span>WAKTU PEMAKAIAN GRID PLN</span><b>' + esc(waktu2) + "</b><small>" + esc(info2) + "</small></div>";
     renderGrafikMeetHistory();
   }
 
