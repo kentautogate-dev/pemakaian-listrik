@@ -532,6 +532,15 @@
       if (!isFinite(l0) || !isFinite(l1) || !isFinite(b0) || !isFinite(b1)) continue;
       if (l0 >= 800 && l1 <= 150 && (l0 - l1) >= 500 && (b1 - b0) >= 500) { event = { idx: i, l0: l0, l1: l1 }; break; }
     }
+    if (!event) {
+      for (var j = 1; j < sampel.length; j++) {
+        var s0 = Number(sampel[j - 1].batPowerW), s1 = Number(sampel[j].batPowerW);
+        if (isFinite(s0) && isFinite(s1) && s0 < -20 && s1 >= -20) {
+          event = { idx: j, l0: Number(sampel[j].bebanW), l1: Number(sampel[j].bebanW) };
+          break;
+        }
+      }
+    }
     var waktu2 = event && !tokenNol ? sampel[event.idx].waktu : "\u2014";
     var info2 = tokenNol ? "token 0 kWh \u2022 tidak switch ke grid" : "belum ada penurunan beban ke ~55 W";
     if (event && !tokenNol) info2 = "beban " + angka(event.l0, 0) + " \u2192 " + angka(event.l1, 0) + " W";
