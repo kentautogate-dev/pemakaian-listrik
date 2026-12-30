@@ -1093,20 +1093,19 @@ function hitungPvLangsungHariIni() {
   return ada ? angka2(wh / 1000) : null;
 }
 
-/** Jam titik terendah saat daya baterai + beban rumah mendekati 0 W. */
+/** Jam saat beban turun dari tinggi ke ~55 W (battery charging + consumption berhenti). */
 function hitungJamPertemuanBateraiKonsumsi() {
   const arsip = bacaGrafik();
   if (!arsip || arsip.tanggal !== tanggalLokal()) return null;
   const sampel = Array.isArray(arsip.sampel) ? arsip.sampel : [];
-  let best = null;
-  for (let i = 0; i < sampel.length; i++) {
-    const s = sampel[i] || {};
-    const bat = angkaAtauNull(s.batPowerW), beban = angkaAtauNull(s.bebanW);
-    if (bat === null || beban === null) continue;
-    const nilai = Math.abs(bat) + Math.abs(beban);
-    if (!best || nilai < best.nilai) best = { i: i, nilai: nilai, waktu: s.waktu };
+  for (let i = 1; i < sampel.length; i++) {
+    const a = sampel[i - 1] || {}, b = sampel[i] || {};
+    const l0 = angkaAtauNull(a.bebanW), l1 = angkaAtauNull(b.bebanW);
+    const b0 = angkaAtauNull(a.batPowerW), b1 = angkaAtauNull(b.batPowerW);
+    if (l0 === null || l1 === null || b0 === null || b1 === null) continue;
+    if (l0 >= 800 && l1 <= 150 && (l0 - l1) >= 500 && (b1 - b0) >= 500) return b.waktu;
   }
-  return best && best.nilai <= 150 ? best.waktu : null;
+  return null;
 }
 
 function catatHarianAuto(data) {

@@ -497,32 +497,44 @@
     renderGrafikMeet(sampel, j.tanggal);
   }
 
+  function tokenHarianMap() {
+    try {
+      if (!window.AplikasiListrik || !window.KwhCore) return {};
+      var h = window.KwhCore.hitung(window.AplikasiListrik.ambilState());
+      var map = {};
+      (h.harian || []).forEach(function (r) { if (r.pemakaian !== null && r.pemakaian !== undefined) map[r.tanggal] = Number(r.pemakaian) || 0; });
+      return map;
+    } catch (e) { return {}; }
+  }
+
   function renderGrafikMeet(sampel, tanggal) {
     var box = $("pltsGrafikMeet");
     if (!box) return;
+    var tokenMap = tokenHarianMap();
+    var token = tokenMap[tanggal];
     var hijau = window.SOLAX_GREEN_MEET && window.SOLAX_GREEN_MEET[tanggal];
+    if (token === undefined && hijau && hijau.tokenKwh !== undefined) token = hijau.tokenKwh;
+    var tokenNol = token !== undefined && token !== null && Number(token) === 0;
     if (hijau) {
-      var waktu = hijau.waktu || "\u2014";
-      var info = "belum ada titik terendah";
-      if (hijau.waktu) info = "baterai " + angka(hijau.battery || 0, 0) + " W \u2022 konsumsi " + angka(hijau.load || 0, 0) + " W";
-      else if (hijau.best) info = "titik terendah " + (hijau.best.waktu || "\u2014") + " \u2022 " + angka(hijau.best.nilai || 0, 0) + " W";
-      box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info + " \u2022 sumber Solax green") + "</small></div>";
+      var waktu = hijau.waktu && !tokenNol ? hijau.waktu : "\u2014";
+      var info = "belum ada data switch ke grid";
+      if (tokenNol) info = "token 0 kWh \u2022 tidak switch ke grid";
+      else if (hijau.waktu && hijau.drop) info = "beban " + angka(hijau.drop.l0, 0) + " \u2192 " + angka(hijau.drop.l1, 0) + " W \u2022 sumber Solax green";
+      else if (hijau.waktu) info = "sumber Solax green";
+      box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu) + "</b><small>" + esc(info) + "</small></div>";
       renderGrafikMeetHistory();
       return;
     }
-    var best = null;
-    for (var i = 0; i < sampel.length; i++) {
-      var bat = Number(sampel[i].batPowerW);
-      var beban = Number(sampel[i].bebanW);
-      if (!isFinite(bat) || !isFinite(beban)) continue;
-      var nilai = Math.abs(bat) + Math.abs(beban);
-      if (best === null || nilai < best.nilai) best = { idx: i, nilai: nilai, bat: bat, beban: beban };
+    var event = null;
+    for (var i = 1; i < sampel.length; i++) {
+      var l0 = Number(sampel[i - 1].bebanW), l1 = Number(sampel[i].bebanW);
+      var b0 = Number(sampel[i - 1].batPowerW), b1 = Number(sampel[i].batPowerW);
+      if (!isFinite(l0) || !isFinite(l1) || !isFinite(b0) || !isFinite(b1)) continue;
+      if (l0 >= 800 && l1 <= 150 && (l0 - l1) >= 500 && (b1 - b0) >= 500) { event = { idx: i, l0: l0, l1: l1 }; break; }
     }
-    var event = best && best.nilai <= 150 ? best : null;
-    var waktu2 = event ? sampel[event.idx].waktu : "\u2014";
-    var info2 = "belum ada titik terendah \u2248 0 W";
-    if (event) info2 = "baterai " + angka(Math.abs(event.bat), 0) + " W \u2022 konsumsi " + angka(Math.abs(event.beban), 0) + " W";
-    else if (best) info2 += " (terendah " + sampel[best.idx].waktu + " \u2022 " + angka(best.nilai, 0) + " W)";
+    var waktu2 = event && !tokenNol ? sampel[event.idx].waktu : "\u2014";
+    var info2 = tokenNol ? "token 0 kWh \u2022 tidak switch ke grid" : "belum ada penurunan beban ke ~55 W";
+    if (event && !tokenNol) info2 = "beban " + angka(event.l0, 0) + " \u2192 " + angka(event.l1, 0) + " W";
     box.innerHTML = '<div class="plts-ge meet"><span>Pertemuan Baterai \u2013 Konsumsi</span><b>' + esc(waktu2) + "</b><small>" + esc(info2) + "</small></div>";
     renderGrafikMeetHistory();
   }
@@ -533,6 +545,7 @@
     var data = window.SOLAX_GREEN_MEET || {};
     var keys = Object.keys(data).sort().reverse();
     if (!keys.length) { box.innerHTML = ""; return; }
+    var tokenMap = tokenHarianMap();
     var nama = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
     var grup = {};
     keys.forEach(function (k) { var mk = k.slice(0, 7); if (!grup[mk]) grup[mk] = []; grup[mk].push(k); });
@@ -542,8 +555,12 @@
       var judul = (nama[Number(b[1]) - 1] || b[1]) + " " + b[0];
       var isi = grup[mk].map(function (k) {
         var d = k.split("-"), r = data[k] || {};
+        var token = tokenMap[k];
+        if (token === undefined && r.tokenKwh !== undefined) token = r.tokenKwh;
+        var tokenNol = token !== undefined && token !== null && Number(token) === 0;
+        var show = r.waktu && !tokenNol;
         var tgl = Number(d[2]) + " " + (nama[Number(d[1]) - 1] || "");
-        return '<div class="plts-meet-item' + (r.waktu ? "" : " kosong") + '"><span>' + esc(tgl) + "</span><b>" + esc(r.waktu || "\u2014") + "</b></div>";
+        return '<div class="plts-meet-item' + (show ? "" : " kosong") + '"><span>' + esc(tgl) + "</span><b>" + esc(show ? r.waktu : "\u2014") + "</b></div>";
       }).join("");
       return '<div class="plts-meet-bulan"><div class="plts-meet-bulan-judul">' + esc(judul) + ' <small>' + grup[mk].length + ' hari</small></div><div class="plts-meet-history-grid">' + isi + "</div></div>";
     }).join("");
