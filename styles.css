@@ -1065,3 +1065,25 @@ code {
   color: var(--bahaya);
   font-variant-numeric: tabular-nums;
 }
+
+/* Kolom waktu kejadian grafik PLTS */
+.plts-grafik-events {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px; margin: 8px 0 2px;
+}
+.plts-ge {
+  display: grid; gap: 3px; min-width: 0;
+  padding: 9px 11px; border-radius: 11px;
+  border: 1px solid rgba(193, 222, 250, .9);
+  background: rgba(248, 252, 255, .82);
+}
+.plts-ge span { font-size: .62rem; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: #6b7f99; }
+.plts-ge b { font-size: 1rem; color: #10233f; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.plts-ge small { font-size: .64rem; color: #6b7f99; }
+.plts-ge.solar { border-color: rgba(245, 158, 11, .35); background: rgba(255, 251, 235, .72); }
+.plts-ge.solar b { color: #b45309; }
+.plts-ge.soc { border-color: rgba(6, 182, 212, .3); background: rgba(240, 253, 255, .7); }
+.plts-ge.soc b { color: #0e7490; }
+.plts-ge.cutoff b { color: #0f766e; }
+@media (max-width: 900px) { .plts-grafik-events { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 520px) { .plts-grafik-events { grid-template-columns: 1fr 1fr; } }

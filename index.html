@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Pencatat pemakaian kWh listrik rumah dari angka sisa token/meteran, otomatis menghitung pemakaian dan biaya.">
 <title>Pemakaian Listrik Rumah — Catatan kWh &amp; Biaya</title>
-<link rel="stylesheet" href="styles.css?v=20261225">
+<link rel="stylesheet" href="styles.css?v=20261230">
 <link rel="stylesheet" href="dashboard.css?v=20261229">
 <link rel="stylesheet" href="energy-flow.css">
 <link rel="stylesheet" href="plts-glass.css">
@@ -233,6 +233,7 @@
           <span class="muted kecil" id="pltsGrafikInfo">Memuat grafik…</span>
         </div>
         <div id="pltsGrafik" class="plts-grafik"><div class="muted">Memuat grafik…</div></div>
+        <div id="pltsGrafikEvents" class="plts-grafik-events"></div>
         <div class="plts-grafik-catatan muted kecil">Grafik diisi otomatis oleh helper setiap 60 detik; data hari ini disimpan lokal di komputer ini.</div>
       </div>
 
@@ -730,6 +731,6 @@
 <script src="app.js?v=20261225"></script>
 <script src="backup.js?v=20261203"></script>
 <script src="dashboard.js?v=20261229c"></script>
-<script src="plts.js?v=20261228"></script>
+<script src="plts.js?v=20261230b"></script>
 </body>
 </html>

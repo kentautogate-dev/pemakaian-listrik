@@ -417,6 +417,8 @@
     if (box) box.innerHTML = '<div class="plts-grafik-kosong">' + esc(pesan || "Grafik belum tersedia.") + "</div>";
     var info = $("pltsGrafikInfo");
     if (info) info.textContent = pesan || "";
+    var ev = $("pltsGrafikEvents");
+    if (ev) ev.innerHTML = "";
   }
 
   function muatGrafik() {
@@ -490,8 +492,50 @@
     var info = $("pltsGrafikInfo");
     if (info) {
       var tanggal = String(j.tanggal || "").replace(/^(\d{4})-(\d{2})-(\d{2})$/, "$3-$2-$1");
-      info.textContent = "Tanggal " + tanggal + " • " + sampel.length + " sampel • terakhir " + sampel[sampel.length - 1].waktu;
+      info.textContent = "Tanggal " + tanggal + " \u2022 " + sampel.length + " sampel \u2022 terakhir " + sampel[sampel.length - 1].waktu;
     }
+    renderGrafikEvents(sampel, pv);
+  }
+
+  function renderGrafikEvents(sampel, pv) {
+    var box = $("pltsGrafikEvents");
+    if (!box) return;
+    var soc = sampel.map(function (s) {
+      if (s.socPct === null || s.socPct === undefined) return null;
+      var n = Number(s.socPct);
+      return isFinite(n) ? Math.max(0, Math.min(100, n)) : null;
+    });
+    var mulai = -1, berhenti = -1, nolSebelum = -1;
+    for (var i = 0; i < pv.length; i++) { if (pv[i] > 0) { mulai = i; break; } }
+    if (mulai >= 0) {
+      for (var j = mulai - 1; j >= 0; j--) { if (pv[j] <= 0) { nolSebelum = j; break; } }
+      for (var k = mulai + 1; k < pv.length; k++) { if (pv[k] <= 0) { berhenti = k; break; } }
+    }
+    var minSoc = null, idxMin = -1, idxCut = -1;
+    for (var m = 0; m < soc.length; m++) {
+      if (soc[m] === null) continue;
+      if (minSoc === null || soc[m] < minSoc) { minSoc = soc[m]; idxMin = m; }
+      if (idxCut < 0 && soc[m] <= 5) idxCut = m;
+    }
+    var jam = function (idx) { return idx >= 0 ? sampel[idx].waktu : "\u2014"; };
+    var infoMulai = "\u2014";
+    if (mulai >= 0) {
+      if (nolSebelum >= 0) {
+        var menit = function (w) { var a = String(w).split(":"); return Number(a[0]) * 60 + Number(a[1]); };
+        var beda = menit(sampel[mulai].waktu) - menit(sampel[nolSebelum].waktu);
+        infoMulai = beda > 10 ? "0 W tercatat sampai " + jam(nolSebelum) + " (ada jeda data)" : "0 W sampai " + jam(nolSebelum);
+      } else infoMulai = "sampel pertama > 0";
+    }
+    var infoBerhenti = "\u2014";
+    if (berhenti >= 0) infoBerhenti = "kembali 0 W";
+    else if (mulai >= 0) infoBerhenti = "masih produksi";
+    var infoSoc = minSoc === null ? "\u2014" : "SOC minimum " + angka(minSoc, 0) + "%";
+    var infoCut = idxCut >= 0 ? "SOC \u2264 5% tercapai" : "belum mencapai 5%";
+    box.innerHTML =
+      '<div class="plts-ge solar"><span>Solar mulai &gt; 0 W</span><b>' + esc(jam(mulai)) + "</b><small>" + esc(infoMulai) + "</small></div>" +
+      '<div class="plts-ge solar"><span>Solar kembali 0 W</span><b>' + esc(jam(berhenti)) + "</b><small>" + esc(infoBerhenti) + "</small></div>" +
+      '<div class="plts-ge soc"><span>SOC minimum</span><b>' + esc(jam(idxMin)) + "</b><small>" + esc(infoSoc) + "</small></div>" +
+      '<div class="plts-ge cutoff"><span>Cut-off SOC 5%</span><b>' + esc(jam(idxCut)) + "</b><small>" + esc(infoCut) + "</small></div>";
   }
 
   /* ---------------- muat data ---------------- */
