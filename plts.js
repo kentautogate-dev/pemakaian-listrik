@@ -533,6 +533,17 @@
       if (l0 >= 800 && l1 <= 150 && (l0 - l1) >= 500 && (b1 - b0) >= 500) { event = { idx: i, l0: l0, l1: l1 }; break; }
     }
     if (!event) {
+      for (var k = 1; k < sampel.length; k++) {
+        var c1 = Number(sampel[k].bebanW), cb1 = Number(sampel[k].batPowerW);
+        if (!isFinite(c1) || !isFinite(cb1) || c1 > 150) continue;
+        for (var h = Math.max(0, k - 4); h < k; h++) {
+          var p1 = Number(sampel[h].bebanW), pb1 = Number(sampel[h].batPowerW);
+          if (isFinite(p1) && isFinite(pb1) && p1 >= 800 && (cb1 - pb1) >= 500) { event = { idx: k, l0: p1, l1: c1 }; break; }
+        }
+        if (event) break;
+      }
+    }
+    if (!event) {
       for (var j = 1; j < sampel.length; j++) {
         var s0 = Number(sampel[j - 1].batPowerW), s1 = Number(sampel[j].batPowerW);
         if (isFinite(s0) && isFinite(s1) && s0 < -20 && s1 >= -20) {

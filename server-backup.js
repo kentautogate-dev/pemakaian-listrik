@@ -1105,6 +1105,18 @@ function hitungJamPertemuanBateraiKonsumsi() {
     if (l0 === null || l1 === null || b0 === null || b1 === null) continue;
     if (l0 >= 800 && l1 <= 150 && (l0 - l1) >= 500 && (b1 - b0) >= 500) return b.waktu;
   }
+  // Penurunan bertahap dalam beberapa sampel: cari beban rendah setelah beban tinggi.
+  for (let i = 1; i < sampel.length; i++) {
+    const cur = sampel[i] || {};
+    const l1 = angkaAtauNull(cur.bebanW), b1 = angkaAtauNull(cur.batPowerW);
+    if (l1 === null || b1 === null || l1 > 150) continue;
+    for (let j = Math.max(0, i - 4); j < i; j++) {
+      const prev = sampel[j] || {};
+      const lj = angkaAtauNull(prev.bebanW), bj = angkaAtauNull(prev.batPowerW);
+      if (lj === null || bj === null) continue;
+      if (lj >= 800 && (b1 - bj) >= 500) return cur.waktu;
+    }
+  }
   // Fallback: transisi baterai berhenti discharge (beban rendah tidak selalu ~55 W).
   for (let i = 2; i < sampel.length; i++) {
     const a = sampel[i - 1] || {}, b = sampel[i] || {};
