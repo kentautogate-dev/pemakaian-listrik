@@ -1042,19 +1042,25 @@ function apiSolaxGrafik() {
 function angka2(n) { return n === null || n === undefined ? null : Math.round(Number(n) * 100) / 100; }
 
 function bacaHarianAuto() {
-  try {
-    const isi = JSON.parse(fs.readFileSync(BERKAS_HARIAN_AUTO, "utf8"));
-    return Array.isArray(isi) ? isi : [];
-  } catch (e) {
-    return [];
+  const kandidat = [BERKAS_HARIAN_AUTO, BERKAS_HARIAN_AUTO + ".bak"];
+  for (const berkas of kandidat) {
+    try {
+      const isi = JSON.parse(fs.readFileSync(berkas, "utf8"));
+      if (Array.isArray(isi)) return isi;
+    } catch (e) { /* coba cadangan berikutnya */ }
   }
+  return [];
 }
 
 function simpanHarianAuto(records) {
+  const sementara = BERKAS_HARIAN_AUTO + ".tmp";
   try {
-    fs.writeFileSync(BERKAS_HARIAN_AUTO, JSON.stringify(records));
+    fs.writeFileSync(sementara, JSON.stringify(records));
+    try { fs.copyFileSync(BERKAS_HARIAN_AUTO, BERKAS_HARIAN_AUTO + ".bak"); } catch (e) { /* belum ada file lama */ }
+    fs.renameSync(sementara, BERKAS_HARIAN_AUTO);
   } catch (e) {
     console.error("[harian] gagal menyimpan:", e.message);
+    try { if (fs.existsSync(sementara)) fs.unlinkSync(sementara); } catch (e2) { /* diamkan */ }
   }
 }
 
