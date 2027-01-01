@@ -477,6 +477,7 @@
       var pv = dariPv[i] || 0, mt = meter[i] || 0;
       if (dariPv[i] != null || meter[i] != null) totalGabungan += pv + mt;
     });
+    var bateraiTotal = Math.max(0, pvHome - langsungTotal);
 
     var periodeTeks = "";
     if (mode === "harian") periodeTeks = "Total " + labelBulan(keadaan.eaBulan);
@@ -491,7 +492,7 @@
     if (elPeriode) elPeriode.textContent = periodeTeks;
 
     renderEaHariIni(data);
-    renderEaSummary(pvTotal, totalCons, pvHome, meterTotal, meterCount, totalGabungan, langsungTotal, langsungCount, mode, periodeTeks);
+    renderEaSummary(pvTotal, totalCons, bateraiTotal, meterTotal, meterCount, totalGabungan, langsungTotal, langsungCount, mode, periodeTeks);
     renderEaChart(labels, dariPv, meter, langsung);
   }
 
@@ -507,9 +508,10 @@
     var langsungT = data.directPvByDate[key] ?? null;
     var consT = data.consByDate[key] ?? null;
     var impT = data.importByDate[key] ?? null;
-    var bateraiT = consT == null ? null : Math.max(0, consT - (impT || 0));
+    var pvHomeT = consT == null ? null : Math.max(0, consT - (impT || 0));
+    var bateraiT = pvHomeT == null ? null : Math.max(0, pvHomeT - (langsungT || 0));
     var tokenT = data.usageByDate[key] ?? null;
-    var totalT = (bateraiT != null || tokenT != null) ? (bateraiT || 0) + (tokenT || 0) : null;
+    var totalT = (langsungT != null || bateraiT != null || tokenT != null) ? (langsungT || 0) + (bateraiT || 0) + (tokenT || 0) : null;
     var harga = keadaan.app && keadaan.app.settings ? Number(keadaan.app.settings.hargaKwh) || 1835 : 1835;
     function kartu(label, nilai, sub, warna, kwh) {
       var kali = kwh === null || kwh === undefined ? "—" :
@@ -519,17 +521,17 @@
     box.innerHTML =
       kartu("PV Yield", pvT == null ? "—" : angka(pvT, 2) + " kWh", "hari ini", "pv", pvT) +
       kartu("Konsumsi PV Langsung", langsungT == null ? "—" : angka(langsungT, 2) + " kWh", "langsung siang", "langsung", langsungT) +
-      kartu("Konsumsi Baterai", bateraiT == null ? "—" : angka(bateraiT, 2) + " kWh", "PV/baterai ke rumah", "pvhome", bateraiT) +
+      kartu("Konsumsi Baterai", bateraiT == null ? "\u2014" : angka(bateraiT, 2) + " kWh", "baterai saja (di luar PV langsung)", "pvhome", bateraiT) +
       kartu("Pemakaian token/meter", tokenT == null ? "—" : angka(tokenT, 2) + " kWh", "catatan hari ini", "token", tokenT) +
-      kartu("Total pemakaian", totalT == null ? "—" : angka(totalT, 2) + " kWh", "Konsumsi Baterai + token", "total", totalT);
+      kartu("Total pemakaian", totalT == null ? "\u2014" : angka(totalT, 2) + " kWh", "PV Langsung + Baterai + token", "total", totalT);
   }
 
-  function renderEaSummary(pv, cons, pvHome, meter, meterCount, totalGabungan, langsung, langsungCount, mode, periodeTeks) {
+  function renderEaSummary(pv, cons, baterai, meter, meterCount, totalGabungan, langsung, langsungCount, mode, periodeTeks) {
     var box = $("dashEaSummary");
     if (!box) return;
     var periode = periodeTeks || (mode === "harian" ? labelBulan(keadaan.eaBulan) : mode === "bulanan" ? "semua bulan" : "tahun 2026");
     var satuan = mode === "harian" ? "hari tercatat" : mode === "bulanan" ? "bulan tercatat" : "tahun tercatat";
-    var porsiPv = cons > 0 ? pvHome / cons * 100 : null;
+    var porsiBaterai = cons > 0 ? baterai / cons * 100 : null;
     var harga = keadaan.app && keadaan.app.settings ? Number(keadaan.app.settings.hargaKwh) || 1835 : 1835;
     function kartu(label, nilai, sub, warna, kwh) {
       var kali = kwh === null || kwh === undefined ? "—" :
@@ -539,9 +541,9 @@
     box.innerHTML =
       kartu("PV Yield", angka(pv, 2) + " kWh", "produksi surya", "pv", pv) +
       kartu("Konsumsi PV Langsung", langsungCount ? angka(langsung, 2) + " kWh" : "—", langsungCount ? "data tersedia " + langsungCount + " " + satuan : "belum ada data", "langsung", langsungCount ? langsung : null) +
-      kartu("Konsumsi Baterai", angka(pvHome, 2) + " kWh", porsiPv == null ? "porsi —" : "porsi " + angka(porsiPv, 0) + "%", "pvhome", pvHome) +
+      kartu("Konsumsi Baterai", angka(baterai, 2) + " kWh", (porsiBaterai == null ? "porsi —" : "porsi " + angka(porsiBaterai, 0) + "%") + " • baterai saja", "pvhome", baterai) +
       kartu("Pemakaian token/meter", meter ? angka(meter, 2) + " kWh" : "—", meterCount + " " + satuan, "token", meter || null) +
-      kartu("Total pemakaian", angka(totalGabungan, 2) + " kWh", "Konsumsi Baterai + token", "total", totalGabungan);
+      kartu("Total pemakaian", angka(totalGabungan, 2) + " kWh", "PV Langsung + Baterai + token", "total", totalGabungan);
   }
 
   function renderEaChart(labels, dariPv, meter, langsung) {
@@ -574,19 +576,27 @@
     var bars = "";
     labels.forEach(function (lab, i) {
       var cx = x(i), bawah = T + ph;
-      var pv = dariPv[i] || 0, mt = meter[i] || 0;
-      var total = pv + mt;
+      var pvHome = dariPv[i] || 0, mt = meter[i] || 0;
+      var direct = langsung && langsung[i] != null ? Math.min(pvHome, Math.max(0, langsung[i])) : 0;
+      var baterai = Math.max(0, pvHome - direct);
+      var total = pvHome + mt;
       var tokenNol = meter[i] !== null && meter[i] !== undefined && Number(meter[i]) === 0;
-      if (pv > 0) {
-        var hPv = (pv / skala) * ph;
-        var warnaPv = tokenNol ? "#f59e0b" : "#075dc5";
-        var judulPv = lab + ": Konsumsi Baterai " + angka(pv, 2) + " kWh" + (tokenNol ? " (token 0 kWh)" : "") + " \u2022 total " + angka(total, 2) + " kWh";
-        bars += '<rect x="' + (cx - barW / 2) + '" y="' + (bawah - hPv) + '" width="' + barW + '" height="' + hPv + '" rx="3" fill="' + warnaPv + '"><title>' + esc(judulPv) + "</title></rect>";
+      if (baterai > 0) {
+        var hBat = (baterai / skala) * ph;
+        var warnaBat = tokenNol ? "#f59e0b" : "#075dc5";
+        var judulBat = lab + ": Konsumsi Baterai " + angka(baterai, 2) + " kWh" + (tokenNol ? " (token 0 kWh)" : "") + " \u2022 total " + angka(total, 2) + " kWh";
+        bars += '<rect x="' + (cx - barW / 2) + '" y="' + (bawah - hBat) + '" width="' + barW + '" height="' + hBat + '" rx="3" fill="' + warnaBat + '"><title>' + esc(judulBat) + "</title></rect>";
+      }
+      if (direct > 0) {
+        var hDir = (direct / skala) * ph;
+        var yDir = bawah - ((baterai + direct) / skala) * ph;
+        bars += '<rect x="' + (cx - barW / 2) + '" y="' + yDir + '" width="' + barW + '" height="' + hDir + '" rx="3" fill="#0d9488"><title>' + esc(lab + ": PV langsung " + angka(direct, 2) + " kWh \u2022 total " + angka(total, 2) + " kWh") + "</title></rect>";
       }
       if (mt > 0) {
         var hMt = (mt / skala) * ph;
-        var yMt = bawah - ((pv + mt) / skala) * ph;
-        bars += '<rect x="' + (cx - barW / 2) + '" y="' + yMt + '" width="' + barW + '" height="' + hMt + '" rx="3" fill="#93c5fd"><title>' + esc(lab + ": token/meter " + angka(mt, 2) + " kWh • total " + angka(total, 2) + " kWh") + "</title></rect>";
+        var yMt = bawah - ((pvHome + mt) / skala) * ph;
+        var judulMt = lab + ": token/meter " + angka(mt, 2) + " kWh \u2022 total " + angka(total, 2) + " kWh";
+        bars += '<rect x="' + (cx - barW / 2) + '" y="' + yMt + '" width="' + barW + '" height="' + hMt + '" rx="3" fill="#93c5fd"><title>' + esc(judulMt) + "</title></rect>";
       }
       if (i % langkah === 0 || i === labels.length - 1) {
         grid += '<text x="' + cx + '" y="' + (H - 15) + '" text-anchor="middle" font-size="10.5" fill="#8ba0b8">' + esc(lab) + "</text>";
